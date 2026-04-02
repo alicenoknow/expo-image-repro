@@ -32,28 +32,3 @@ The formula returns a *delta from the centered position*, not an absolute origin
 ```
 offset.y = −diff/2 + topDistance = +0.5 + 0 = 0.5
 ```
-Intended use: `finalOrigin.y = centeredOrigin.y + offset.y = −0.5 + 0.5 = 0` ✓
-
-**Step 3 bug: delta used as absolute origin**
-
-`sdImageView` fills the container via `autoresizingMask` so its natural origin is `y = 0`, not `y = −0.5`. The code sets:
-```swift
-sdImageView.layer.frame.origin = offset  // y = 0.5 - shifts image down, leaves 0.5 pt gap
-```
-In New Architecture, React Native's mask prevents image overflow from covering the gap, making the white line permanent.
-
-## Fix
-
-Compute `centeredOrigin` explicitly, apply offset as a delta, and size `sdImageView` to `contentSize`:
-
-```swift
-let centeredOrigin = CGPoint(
-  x: (containerSize.width  - contentSize.width)  / 2,  // 0
-  y: (containerSize.height - contentSize.height) / 2   // −0.5
-)
-let finalOrigin = CGPoint(
-  x: centeredOrigin.x + offset.x,  // 0
-  y: centeredOrigin.y + offset.y   // −0.5 + 0.5 = 0 ✓
-)
-sdImageView.layer.frame = CGRect(origin: finalOrigin, size: contentSize)
-```
